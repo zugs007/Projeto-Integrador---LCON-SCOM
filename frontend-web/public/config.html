@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuração de Parâmetros - SCOM / LCON</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark px-4 mb-4">
+        <span class="navbar-brand mb-0 h1">Configuração de Parâmetros</span>
+        <div class="d-flex align-items-center gap-2">
+            <a href="dashboard.html" class="btn btn-outline-light btn-sm">Voltar ao Dashboard</a>
+            <button id="logoutBtn" class="btn btn-outline-danger btn-sm">Sair</button>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 720px;">
+        <div id="configFeedback" class="alert d-none py-2 small"></div>
+
+        <!-- Parâmetros de Controle (Enviados ao MATLAB via Node.js) -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">
+                Parâmetros de Controle da Planta
+            </div>
+            <div class="card-body">
+                <form id="plantConfigForm">
+                    <div class="mb-3">
+                        <label for="cfgSetpoint" class="form-label">Setpoint de Temperatura (°C)</label>
+                        <input type="number" step="0.5" min="20" max="100" id="cfgSetpoint" class="form-control" required>
+                        <div class="form-text">Faixa segura de operação: 20 °C a 100 °C.</div>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="cfgStatusSwitch">
+                        <label class="form-check-label fw-semibold" for="cfgStatusSwitch" id="cfgStatusLabel">
+                            Sistema Desligado (OFF)
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Salvar e Aplicar na Planta</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Parâmetros de Visualização e Alertas (Salvos no navegador) -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold">
+                Limites de Alerta e Escala do Gráfico
+            </div>
+            <div class="card-body">
+                <form id="uiConfigForm">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="cfgAlertMin" class="form-label">Alerta de Temperatura Mínima (°C)</label>
+                            <input type="number" id="cfgAlertMin" class="form-control" value="25">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="cfgAlertMax" class="form-label">Alerta de Temperatura Máxima (°C)</label>
+                            <input type="number" id="cfgAlertMax" class="form-control" value="80">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="cfgYMin" class="form-label">Eixo Y Mínimo do Gráfico (°C)</label>
+                            <input type="number" id="cfgYMin" class="form-control" value="20">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="cfgYMax" class="form-label">Eixo Y Máximo do Gráfico (°C)</label>
+                            <input type="number" id="cfgYMax" class="form-control" value="100">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-secondary">Salvar Preferências Locais</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../src/pages/config.js"></script>
+</body>
+</html>

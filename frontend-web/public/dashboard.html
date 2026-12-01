@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Controle Térmico SCOM / LCON</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-light">
+
+    <!-- Barra Superior -->
+    <nav class="navbar navbar-dark bg-dark px-4">
+        <span class="navbar-brand mb-0 h1">SCOM / LCON — Soprador Térmico</span>
+        <div class="d-flex align-items-center gap-2">
+            <span id="matlabBadge" class="badge bg-secondary me-2">MATLAB: Verificando...</span>
+            <a href="config.html" class="btn btn-outline-light btn-sm">Configurações</a>
+            <button id="logoutBtn" class="btn btn-outline-danger btn-sm">Sair</button>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <!-- Banner Fixo de Status / Alerta de Temperatura -->
+        <div id="tempAlertBanner" class="alert alert-secondary fw-bold mb-4" role="alert">
+            Aguardando leitura de temperatura...
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Coluna Esquerda: Temperatura Atual + Painel de Controle -->
+            <div class="col-lg-4">
+                <!-- Card Temperatura Atual -->
+                <div class="card shadow-sm mb-4 text-center">
+                    <div class="card-body">
+                        <h6 class="text-muted text-uppercase">Temperatura Atual</h6>
+                        <h1 id="currentTempHeading" class="display-4 fw-bold text-primary my-2">
+                            <span id="currentTempDisplay">--.--</span> °C
+                        </h1>
+                        <small id="lastUpdateText" class="text-muted">Aguardando telemetria...</small>
+                    </div>
+                </div>
+
+                <!-- Card Controle LCON -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white fw-bold">Controle do Sistema</div>
+                    <div class="card-body">
+                        <form id="controlForm">
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" role="switch" id="statusSwitch">
+                                <label class="form-check-label fw-semibold" for="statusSwitch" id="statusLabel">
+                                    Sistema Desligado (OFF)
+                                </label>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="setpointInput" class="form-label">Setpoint de Temperatura (°C)</label>
+                                <input type="number" step="0.5" min="15" max="100" class="form-control" id="setpointInput" value="30.0" required>
+                            </div>
+
+                            <div id="controlFeedback" class="alert d-none py-2 small" role="alert"></div>
+
+                            <button type="submit" class="btn btn-success w-100">Aplicar Comando</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Gráfico em Tempo Real -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-bold">
+                        Curva de Resposta Térmica (Tempo Real)
+                    </div>
+                    <div class="card-body">
+                        <canvas id="tempChart" height="140"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Card de Séries Históricas e Estatística Descritiva -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <span class="fw-bold">Séries Históricas e Estatística Descritiva</span>
+                    <span id="statCountBadge" class="badge bg-secondary ms-2">N = 0</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <select id="historyLimitSelect" class="form-select form-select-sm" style="width: auto;">
+                        <option value="50">Últimas 50 leituras</option>
+                        <option value="200" selected>Últimas 200 leituras</option>
+                        <option value="500">Últimas 500 leituras</option>
+                        <option value="1000">Últimas 1000 leituras</option>
+                    </select>
+                    <button id="loadHistoryBtn" class="btn btn-primary btn-sm">Analisar</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Resumo Estatístico -->
+                <div class="row g-2 mb-3 text-center">
+                    <div class="col-6 col-md-2">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Média</small>
+                            <strong id="statMean">-- °C</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Variância</small>
+                            <strong id="statVariance">--</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Assimetria</small>
+                            <strong id="statSkewness">--</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Curtose</small>
+                            <strong id="statKurtosis">--</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Outliers (IQR)</small>
+                            <strong id="statOutliers">0</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block">Anomalias</small>
+                            <strong id="statAnomalies">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumo de Outliers / Anomalias -->
+                <div id="anomalySummary" class="alert alert-secondary py-2 small mb-3">
+                    Aguardando análise estatística...
+                </div>
+
+                <!-- Gráfico Histórico -->
+                <div style="height: 280px;">
+                    <canvas id="historyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção Exclusiva de Administrador: Logs de Auditoria -->
+        <div id="adminLogsCard" class="card shadow-sm mt-4 d-none">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <span class="fw-bold">Logs de Auditoria do Sistema (Admin)</span>
+                <button id="refreshLogsBtn" class="btn btn-sm btn-outline-light">Atualizar Logs</button>
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm table-striped align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Data/Hora</th>
+                            <th>Evento</th>
+                            <th>Detalhes</th>
+                            <th>Usuário ID</th>
+                            <th>IP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <tr><td colspan="5" class="text-center text-muted">Carregando logs...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="../src/components/chart.js?v=4"></script>
+    <script src="../src/pages/dashboard.js?v=4"></script>
+</body>
+</html>
